@@ -1,0 +1,58 @@
+name: Validate
+
+on:
+  push:
+    paths:
+      - 'claude/settings.json'
+      - 'claude/install-skills.sh'
+      - 'install.sh'
+  pull_request:
+    paths:
+      - 'claude/settings.json'
+      - 'claude/install-skills.sh'
+      - 'install.sh'
+
+jobs:
+  validate:
+    name: Validate dotfiles
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate settings.json syntax
+        run: |
+          echo "Checking JSON syntax..."
+          python3 -m json.tool claude/settings.json > /dev/null
+          echo "✓ settings.json is valid JSON"
+
+      - name: Check for accidental secrets
+        run: |
+          echo "Scanning for potential secrets..."
+          if grep -rEi '(password|secret|token|api_key|apikey|private_key)\s*[:=]\s*["\x27][^"\x27]{8,}' claude/settings.json; then
+            echo "❌ Possible secret found in settings.json"
+            exit 1
+          fi
+          echo "✓ No secrets detected"
+
+      - name: Validate bash scripts
+        run: |
+          echo "Checking bash scripts..."
+          bash -n install.sh && echo "✓ install.sh syntax OK"
+          bash -n claude/install-skills.sh && echo "✓ install-skills.sh syntax OK"
+
+      - name: Show settings diff (on push)
+        if: github.event_name == 'push'
+        run: |
+          echo "### Changed files in this push:" >> $GITHUB_STEP_SUMMARY
+          git diff HEAD~1 HEAD --name-only 2>/dev/null | while read f; do
+            echo "- \`$f\`" >> $GITHUB_STEP_SUMMARY
+          done || echo "- (initial commit)" >> $GITHUB_STEP_SUMMARY
+
+          if git diff HEAD~1 HEAD -- claude/settings.json 2>/dev/null | grep -q '^[-+]'; then
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "### settings.json diff:" >> $GITHUB_STEP_SUMMARY
+            echo "\`\`\`diff" >> $GITHUB_STEP_SUMMARY
+            git diff HEAD~1 HEAD -- claude/settings.json 2>/dev/null >> $GITHUB_STEP_SUMMARY || true
+            echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
+          fi

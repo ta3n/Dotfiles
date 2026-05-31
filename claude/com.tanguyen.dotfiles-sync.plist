@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.tanguyen.dotfiles-sync</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>/Users/tanguyen/Workspaces/Psnl/Github/Dotfiles/claude/sync.sh</string>
+    </array>
+
+    <!-- Run every 30 minutes -->
+    <key>StartInterval</key>
+    <integer>1800</integer>
+
+    <!-- Also run once at login -->
+    <key>RunAtLoad</key>
+    <true/>
+
+    <key>StandardOutPath</key>
+    <string>/Users/tanguyen/.claude/dotfiles-sync.log</string>
+
+    <key>StandardErrorPath</key>
+    <string>/Users/tanguyen/.claude/dotfiles-sync.log</string>
+
+    <!-- Retry if it fails -->
+    <key>KeepAlive</key>
+    <false/>
+</dict>
+</plist>

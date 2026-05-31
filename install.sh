@@ -28,4 +28,16 @@ echo "=== Installing Claude Code skills ==="
 bash "$DOTFILES_DIR/claude/install-skills.sh"
 
 echo ""
+echo "=== Setting up auto-sync (macOS LaunchAgent) ==="
+PLIST_SRC="$DOTFILES_DIR/claude/com.tanguyen.dotfiles-sync.plist"
+PLIST_DST="$HOME/Library/LaunchAgents/com.tanguyen.dotfiles-sync.plist"
+if [ -f "$PLIST_DST" ]; then
+  launchctl unload "$PLIST_DST" 2>/dev/null || true
+fi
+cp "$PLIST_SRC" "$PLIST_DST"
+launchctl load "$PLIST_DST"
+echo "  ✓ LaunchAgent registered — syncs every 30 min + at login"
+echo "  Log: ~/.claude/dotfiles-sync.log"
+
+echo ""
 echo "Bootstrap complete."
